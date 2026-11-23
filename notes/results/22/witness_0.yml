@@ -1,0 +1,63 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: a26fafe6-1272-4038-aeb0-226aaa8b374c
+    creation_time: '2026-11-18T08:59:02+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/22_elseif_else_arm.c
+      input_file_hashes:
+        test/22_elseif_else_arm.c: 4ddac2e5cbbe8dbcebb3a3a36784137d4350c7a91fa0b05da0e8ad73c5091eb4
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/22_elseif_else_arm.c
+          line: 6
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/22_elseif_else_arm.c
+          line: 9
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/22_elseif_else_arm.c
+          line: 12
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/22_elseif_else_arm.c
+          line: 14
+          column: 12
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/22_elseif_else_arm.c
+          line: 17
+          column: 9
+        action: follow

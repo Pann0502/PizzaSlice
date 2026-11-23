@@ -1,0 +1,25 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 4c4ddf74-8096-4ac3-96f9-41fa47eaff30
+    creation_time: '2026-11-23T16:02:46+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/50_switch_one_case.c
+      input_file_hashes:
+        test/50_switch_one_case.c: c5c50415a4cb299fe962986b350af6b59f0acbc4522cbd78d8e06c9f5ad4ff4d
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/50_switch_one_case.c
+          line: 13
+          column: 13
+        action: follow

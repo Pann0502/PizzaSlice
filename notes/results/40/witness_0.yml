@@ -1,0 +1,63 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 2e1d1c16-a6ba-4d5b-93c7-16dd210514ac
+    creation_time: '2026-11-18T14:41:29+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/40_independent_branch_irrelevant.c
+      input_file_hashes:
+        test/40_independent_branch_irrelevant.c: cf5f6900533b6730d34fdfa67e0d12a588644f872e5b1d79a0767bc1e221a16c
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/40_independent_branch_irrelevant.c
+          line: 7
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/40_independent_branch_irrelevant.c
+          line: 10
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/40_independent_branch_irrelevant.c
+          line: 13
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/40_independent_branch_irrelevant.c
+          line: 16
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/40_independent_branch_irrelevant.c
+          line: 17
+          column: 9
+        action: follow

@@ -1,0 +1,25 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 91fcd946-1269-4c14-8434-b9a1217b8548
+    creation_time: '2026-11-23T16:03:42+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/51_switch_fallthrough.c
+      input_file_hashes:
+        test/51_switch_fallthrough.c: 2c87066fbda6b3ad91937fc120d6cc5c664ffd42142c3bb8eaa384a966714499
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/51_switch_fallthrough.c
+          line: 16
+          column: 13
+        action: follow

@@ -1,0 +1,47 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 2d629c95-c81d-421d-bdce-845cfe514b01
+    creation_time: '2026-11-23T16:01:19+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/42_two_independent_irrelevant.c
+      input_file_hashes:
+        test/42_two_independent_irrelevant.c: ae703a5976c1bd6f845abc8d216f07215f917487e0d26a0c3e59c4d873a66873
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/42_two_independent_irrelevant.c
+          line: 13
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/42_two_independent_irrelevant.c
+          line: 16
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/42_two_independent_irrelevant.c
+          line: 19
+          column: 5
+        action: follow

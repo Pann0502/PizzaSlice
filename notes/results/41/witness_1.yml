@@ -1,0 +1,47 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: e09c948b-7897-4ca5-99b0-328431c1bf05
+    creation_time: '2026-11-23T15:57:31+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/41_data_gated_merge.c
+      input_file_hashes:
+        test/41_data_gated_merge.c: e5e4514bb3c3446d42ca0b31a4a0aa95a09970d71f17577a25d62e91b2545d3d
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/41_data_gated_merge.c
+          line: 14
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/41_data_gated_merge.c
+          line: 19
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/41_data_gated_merge.c
+          line: 20
+          column: 9
+        action: follow

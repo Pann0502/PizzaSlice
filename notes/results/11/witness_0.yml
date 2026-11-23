@@ -1,0 +1,52 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 629a8800-11b3-4190-9bad-429ee77564bd
+    creation_time: '2026-11-18T08:53:02+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/11_if_else_error.c
+      input_file_hashes:
+        test/11_if_else_error.c: 7fe7d4caadf2e03711d1d441e134104c31a1a75c2e2ecb17fea2d6daedffe020
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/11_if_else_error.c
+          line: 6
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/11_if_else_error.c
+          line: 9
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/11_if_else_error.c
+          line: 11
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/11_if_else_error.c
+          line: 14
+          column: 9
+        action: follow

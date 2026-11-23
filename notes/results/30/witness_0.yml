@@ -1,0 +1,63 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 5b32f11b-370f-45ff-8b7d-a6af5690171a
+    creation_time: '2026-11-18T09:00:12+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/30_nested_both_gate.c
+      input_file_hashes:
+        test/30_nested_both_gate.c: 837feb9192d3ed32bd4dc6b866928563b305da06b2ca693d2310549694ad49c4
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/30_nested_both_gate.c
+          line: 6
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/30_nested_both_gate.c
+          line: 9
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/30_nested_both_gate.c
+          line: 12
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/30_nested_both_gate.c
+          line: 13
+          column: 9
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/30_nested_both_gate.c
+          line: 14
+          column: 13
+        action: follow

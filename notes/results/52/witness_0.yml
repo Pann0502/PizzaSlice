@@ -1,0 +1,25 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 78040a49-a06b-4e4e-9bd9-3013f806e9bc
+    creation_time: '2026-11-23T16:04:57+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/52_switch_default.c
+      input_file_hashes:
+        test/52_switch_default.c: 88142029474daa35c1dbfa6817afe65f34fce542330847d8ea799ff48b01830f
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/52_switch_default.c
+          line: 17
+          column: 13
+        action: follow

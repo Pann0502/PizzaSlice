@@ -1,0 +1,41 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 305393bf-bb17-4b52-adbf-87b248562c5a
+    creation_time: '2026-11-18T07:51:21+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/01_unconditional_error.c
+      input_file_hashes:
+        test/01_unconditional_error.c: c813f84f34cc6d250ff1138025d33e6a474d6357a810ae65671337b998903957
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/01_unconditional_error.c
+          line: 7
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/01_unconditional_error.c
+          line: 9
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/01_unconditional_error.c
+          line: 10
+          column: 5
+        action: follow

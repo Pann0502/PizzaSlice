@@ -29,6 +29,27 @@ def expr_to_string(node):
         return f"{name}()"
     return str(node)
 
+def is_simple(node):
+    """Mellékhatás- és hívásmentes kifejezés (konstans, változó, +,-,!,~, bináris)."""
+    if isinstance(node, (Constant, ID)):
+        return True
+    if isinstance(node, UnaryOp):
+        return node.op in ("-", "+", "!", "~") and is_simple(node.expr)
+    if isinstance(node, BinaryOp):
+        return is_simple(node.left) and is_simple(node.right)
+    return False
+
+
+def ids_in(node):
+    if node is None:
+        return set()
+    if isinstance(node, ID):
+        return {node.name}
+    names = set()
+    for _, child in node.children():
+        names |= ids_in(child)
+    return names
+
 
 class NodeVisitor(NodeVisitor):
     def __init__(self, segmentlists: list[SegmentList]):
@@ -60,16 +81,22 @@ class NodeVisitor(NodeVisitor):
             print("  Skipping empty function body")
             return
 
-        loc = Location(node.coord.file, node.coord.line, node.coord.column)
-        self.add(Waypoint(type.function_enter, loc, action.follow))
         self.generic_visit(node)
 
     def visit_Assignment(self, node):
         print(f"Assignment at line {node.coord.line}")
-        loc = Location(node.coord.file, node.coord.line, node.coord.column)
-        constraint = f"{expr_to_string(node.lvalue)} == {expr_to_string(node.rvalue)}"
-        print(f"  Constraint: {constraint}")
-        self.add(Waypoint(type.assumption, loc, action.follow, constraint=constraint))
+        safe = (
+                node.op == "="
+                and isinstance(node.lvalue, ID)
+                and is_simple(node.rvalue)
+                and not (ids_in(node.lvalue) & ids_in(node.rvalue))  # i = i + 1 kizárása
+        )
+        if safe:
+            loc = Location(node.coord.file, node.coord.line, node.coord.column)
+            constraint = f"{expr_to_string(node.lvalue)} == {expr_to_string(node.rvalue)}"
+            print(f"  Constraint: {constraint}")
+        else:
+            print("  Skipping assumption (not a simple, side-effect-free assignment)")
         self.generic_visit(node)
 
     def visit_FuncCall(self, node):
@@ -150,12 +177,12 @@ class NodeVisitor(NodeVisitor):
 
     def visit_Decl(self, node):
         print(f"Declaration: {node.name} at line {node.coord.line}")
-        if node.init:
-            init_expr = expr_to_string(node.init)
-            print(f"  Initializer: {init_expr}")
-            loc = Location(node.coord.file, node.coord.line, node.coord.column)
-            self.add(Waypoint(type.assumption, loc, action.follow,
-                              constraint=f"{node.name} == {init_expr}"))
+        if node.init is not None:
+            if is_simple(node.init):
+                init_expr = expr_to_string(node.init)
+                print(f"  Initializer: {init_expr}")
+            else:
+                print("  Skipping assumption (initializer is not a simple expression)")
         self.generic_visit(node)
 
     def visit_DeclList(self, node):

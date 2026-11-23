@@ -1,0 +1,52 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 034ad8b4-12fb-41b6-9c03-d319cd8935cc
+    creation_time: '2026-11-18T08:55:16+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/13_error_after_if.c
+      input_file_hashes:
+        test/13_error_after_if.c: 5b42331dcc79b8356d79047dfc533479e49034c0672501ad09227c8bcd558053
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/13_error_after_if.c
+          line: 9
+          column: 6
+        action: follow
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/13_error_after_if.c
+          line: 12
+          column: 5
+        action: follow
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/13_error_after_if.c
+          line: 14
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/13_error_after_if.c
+          line: 17
+          column: 5
+        action: follow
