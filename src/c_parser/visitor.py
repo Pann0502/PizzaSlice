@@ -1,4 +1,19 @@
-from pycparser.c_ast import NodeVisitor, UnaryOp, BinaryOp, Constant, ID, FuncCall, Decl, DeclList, FuncDef
+from pycparser.c_ast import (
+    NodeVisitor,
+    UnaryOp,
+    BinaryOp,
+    Constant,
+    ID,
+    FuncCall,
+    Decl,
+    DeclList,
+    FuncDef,
+    For,
+    While,
+    DoWhile,
+    If,
+    Return,
+)
 
 from witness_generator.waypoint import Waypoint, type, action
 from witness_generator.location import Location
@@ -59,6 +74,7 @@ class NodeVisitor(NodeVisitor):
         self.functions = {}               # name -> FuncDef node, for inlining
         self.recursive_funcs = set()      # names of functions that call themselves
         self.called_funcs = set()         # names of functions called from other functions
+        self.direct_target_count = 0
 
     def has_target(self):
         return len(self.segmentlists) > 0
@@ -158,6 +174,7 @@ class NodeVisitor(NodeVisitor):
         print(f"Function call: {name} at line {node.coord.line}")
 
         if name == "reach_error":
+            self.direct_target_count += 1
             loc = Location(node.coord.file, node.coord.line, node.coord.column)
             target = Segment(Waypoint(type.target, loc, action.follow))
 
@@ -178,25 +195,20 @@ class NodeVisitor(NodeVisitor):
                 print(f"  Inlining function {name}")
                 # Add the function call as a segment
                 loc = Location(node.coord.file, node.coord.line, node.coord.column)
-                call_wp = Waypoint(type.function_enter, loc, action.follow, constraint=name)
+                call_wp = Waypoint(type.function_enter, loc, action.follow)
                 self.add(call_wp)
                 
                 # Save current state before inlining
                 saved_active = self.active
+                targets_before = self.direct_target_count
                 
                 # Visit the inlined function body
                 for item in block_items:
                     self.visit(item)
                 
-                # After inlining, any new segmentlists were added by reach_error calls
-                # Only restore active paths if the inlined function didn't clear them
-                # (i.e., if reach_error was NOT reached, self.active is still saved_active)
-                # If reach_error WAS reached, self.active is [] and we should keep it that way
-                if not self.active:
-                    # reach_error was reached - do NOT restore, paths are finished
-                    pass
-                else:
-                    # reach_error was NOT reached - restore the saved paths
+                # Ordinary returns clear active paths, but do not terminate the caller.
+                # A direct reach_error call does terminate the path through the callee.
+                if self.direct_target_count == targets_before:
                     self.active = saved_active
             return
 
@@ -231,34 +243,88 @@ class NodeVisitor(NodeVisitor):
 
         self.active = true_result + false_result
 
-    def _visit_loop(self, node, label):
-        print(f"{label} at line {node.coord.line}")
-        cond_expr = expr_to_string(node.cond)
-        print(f"  Condition: {cond_expr}")
-        loc = Location(node.coord.file, node.coord.line, node.coord.column)
+    def _find_loop_target_paths(self, node, path, call_stack=frozenset()):
+        if node is None:
+            return []
 
-        saved = self.active
-        active_body = [sl.copy() for sl in saved]
-        active_skip = [sl.copy() for sl in saved]
+        if isinstance(node, FuncCall):
+            name = getattr(node.name, "name", None)
+            if name == "reach_error":
+                loc = Location(node.coord.file, node.coord.line, node.coord.column)
+                return [path + [Segment(Waypoint(type.target, loc, action.follow))]]
 
-        wp_true = Waypoint(type.branching, loc, action.follow, constraint="true")
-        wp_false = Waypoint(type.branching, loc, action.follow, constraint="false")
-        for sl in active_body:
-            sl.add_segment(Segment(wp_true))
-        for sl in active_skip:
-            sl.add_segment(Segment(wp_false))
+            paths = []
+            if node.args:
+                paths.extend(self._find_loop_target_paths(node.args, path, call_stack))
 
-        self.active = active_body
-        if node.stmt:
-            self.visit(node.stmt)
+            if (
+                name in self.functions
+                and name not in self.recursive_funcs
+                and name not in call_stack
+            ):
+                loc = Location(node.coord.file, node.coord.line, node.coord.column)
+                call_marker = Segment(Waypoint(type.function_enter, loc, action.follow))
+                func_node = self.functions[name]
+                paths.extend(
+                    self._find_loop_target_paths(
+                        func_node.body,
+                        path + [call_marker],
+                        call_stack | {name},
+                    )
+                )
+            return paths
 
-        self.active = self.active + active_skip
+        if isinstance(node, If):
+            loc = Location(node.coord.file, node.coord.line, node.coord.column)
+            paths = self._find_loop_target_paths(node.cond, path, call_stack)
+            if node.iftrue is not None:
+                true_marker = Segment(
+                    Waypoint(type.branching, loc, action.follow, constraint="true")
+                )
+                paths.extend(self._find_loop_target_paths(node.iftrue, path + [true_marker], call_stack))
+            if node.iffalse is not None:
+                false_marker = Segment(
+                    Waypoint(type.branching, loc, action.follow, constraint="false")
+                )
+                paths.extend(self._find_loop_target_paths(node.iffalse, path + [false_marker], call_stack))
+            return paths
+
+        if isinstance(node, (For, While, DoWhile)):
+            loc = Location(node.coord.file, node.coord.line, node.coord.column)
+            loop_marker = Segment(
+                Waypoint(type.branching, loc, action.follow, constraint="true")
+            )
+            return self._find_loop_target_paths(node.stmt, path + [loop_marker], call_stack)
+
+        if isinstance(node, Return):
+            return self._find_loop_target_paths(node.expr, path, call_stack)
+
+        paths = []
+        for _, child in node.children():
+            paths.extend(self._find_loop_target_paths(child, path, call_stack))
+        return paths
+
+    def _visit_loop_body_once(self, node, label):
+        print(f"Summarizing {label} loop body at line {node.coord.line} (without unrolling)")
+        for segmentlist in self.active:
+            loc = Location(node.coord.file, node.coord.line, node.coord.column)
+            loop_marker = Segment(
+                Waypoint(type.branching, loc, action.follow, constraint="true")
+            )
+            prefix = list(segmentlist.segments) + [loop_marker]
+            for path in self._find_loop_target_paths(node.stmt, prefix):
+                witness = SegmentList()
+                witness.segments = path
+                self.segmentlists.append(witness)
 
     def visit_For(self, node):
-        self._visit_loop(node, "For loop")
+        self._visit_loop_body_once(node, "for")
 
     def visit_While(self, node):
-        self._visit_loop(node, "While loop")
+        self._visit_loop_body_once(node, "while")
+
+    def visit_DoWhile(self, node):
+        self._visit_loop_body_once(node, "do-while")
 
     def visit_Decl(self, node):
         print(f"Declaration: {node.name} at line {node.coord.line}")
@@ -276,6 +342,6 @@ class NodeVisitor(NodeVisitor):
 
     def visit_Return(self, node):
         print(f"Return statement at line {node.coord.line}")
-        # Paths that return never reached the target, so they are thrown away
-        self.active = []
         self.generic_visit(node)
+        # Evaluate calls in the return expression before discarding the path.
+        self.active = []

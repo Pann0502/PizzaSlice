@@ -1,6 +1,3 @@
-import glob
-import os
-import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,13 +9,11 @@ from witness_generator.witnessGenerator import *
 
 
 def clear_output_dir(output_dir: Path):
-    """Remove all contents inside the output directory, then recreate it."""
+    """Remove previous generated witnesses without touching unrelated files."""
     if output_dir.exists():
         for item in output_dir.iterdir():
-            if item.is_file():
+            if item.is_file() and (item.name == "summary.md" or item.match("witness_*.yml")):
                 item.unlink()
-            elif item.is_dir():
-                shutil.rmtree(item)
     output_dir.mkdir(parents=True, exist_ok=True)
 
 
@@ -64,7 +59,7 @@ if __name__ == "__main__":
 
     # Clear output directory before generating new files
     clear_output_dir(output_dir)
-    print(f"Output directory cleared: {output_dir}")
+    print(f"Previous witness outputs cleared: {output_dir}")
 
     with open(c_file, "r", encoding="utf-8-sig") as f:
         source = f.read()

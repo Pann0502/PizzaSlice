@@ -1,2 +1,5 @@
 
 libclang
+pycparser
+PyYAML
+fm-weck
