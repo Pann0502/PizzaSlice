@@ -1,8 +1,8 @@
 - entry_type: violation_sequence
   metadata:
     format_version: '2.0'
-    uuid: 924a7be9-fdc5-4d06-aa9b-d30dd3d4c370
-    creation_time: '2026-11-23T16:05:43+00:00'
+    uuid: d1b4ce63-d1b7-4fca-97c8-376c19a55ebd
+    creation_time: '2026-11-23T16:45:19+00:00'
     producer:
       name: me
       version: '1.0'
@@ -15,6 +15,28 @@
       data_model: ILP32
       language: C
   content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/60_one_error_two_gated_paths.c
+          line: 20
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/60_one_error_two_gated_paths.c
+          line: 21
+          column: 9
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
   - segment:
     - waypoint:
         type: target

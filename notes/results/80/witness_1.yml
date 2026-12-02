@@ -1,0 +1,47 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 08073504-bb84-4b5a-84f1-e03c84ef0dd8
+    creation_time: '2026-11-30T12:50:06+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/80_loop_then_gated_error.c
+      input_file_hashes:
+        test/80_loop_then_gated_error.c: d7051a5ca75206f0e7387c88a8296b01ddd8b227a108d086f3a9b6efd574b66f
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/80_loop_then_gated_error.c
+          line: 12
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/80_loop_then_gated_error.c
+          line: 16
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/80_loop_then_gated_error.c
+          line: 17
+          column: 9
+        action: follow

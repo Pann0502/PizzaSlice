@@ -1,0 +1,46 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: c2fcfa00-a694-4aab-8400-04d1fb6c2f9e
+    creation_time: '2026-11-23T17:23:35+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/71_call_twice_same_callee.c
+      input_file_hashes:
+        test/71_call_twice_same_callee.c: ed950dea0f48be9355ff5bae57d0ffe81d2b451ec737d12c0de9157eb8451ee2
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/71_call_twice_same_callee.c
+          line: 19
+          column: 5
+        action: follow
+        constraint:
+          value: foo
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/71_call_twice_same_callee.c
+          line: 13
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/71_call_twice_same_callee.c
+          line: 14
+          column: 9
+        action: follow

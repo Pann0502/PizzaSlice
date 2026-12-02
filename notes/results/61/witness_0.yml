@@ -1,0 +1,36 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 5e2fe545-c885-4008-a1f3-cebc34b86853
+    creation_time: '2026-11-23T16:50:33+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/61_error_helper_two_callsites.c
+      input_file_hashes:
+        test/61_error_helper_two_callsites.c: 1626f84310637b5ceb9858e0884ab295b5eb84a80f2a3a7beb8aaca6734a0291
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/61_error_helper_two_callsites.c
+          line: 17
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/61_error_helper_two_callsites.c
+          line: 11
+          column: 5
+        action: follow

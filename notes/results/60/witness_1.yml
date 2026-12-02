@@ -1,0 +1,47 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: e72be79f-a407-4c49-9e2d-60d3990b2248
+    creation_time: '2026-11-23T16:45:19+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/60_one_error_two_gated_paths.c
+      input_file_hashes:
+        test/60_one_error_two_gated_paths.c: 4387a35918d35d14118c466058a6c73a5595d7e5ad33e93cc7abaf62463342c0
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/60_one_error_two_gated_paths.c
+          line: 20
+          column: 5
+        action: follow
+        constraint:
+          value: 'false'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/60_one_error_two_gated_paths.c
+          line: 25
+          column: 9
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/60_one_error_two_gated_paths.c
+          line: 13
+          column: 5
+        action: follow

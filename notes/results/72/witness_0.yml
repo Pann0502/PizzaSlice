@@ -1,0 +1,57 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: d1925afc-c957-4819-8661-f424296bf49b
+    creation_time: '2026-11-23T21:23:05+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/72_guarded_call_branch_in_callee.c
+      input_file_hashes:
+        test/72_guarded_call_branch_in_callee.c: a5b68ad1d75078e0e7d1da5b814372cde006d9ff8238d68462b40ebab9631def
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/72_guarded_call_branch_in_callee.c
+          line: 19
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: function_enter
+        location:
+          file_name: test/72_guarded_call_branch_in_callee.c
+          line: 20
+          column: 9
+        action: follow
+        constraint:
+          value: foo
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/72_guarded_call_branch_in_callee.c
+          line: 12
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/72_guarded_call_branch_in_callee.c
+          line: 13
+          column: 9
+        action: follow

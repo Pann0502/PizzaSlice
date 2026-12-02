@@ -1,0 +1,36 @@
+- entry_type: violation_sequence
+  metadata:
+    format_version: '2.0'
+    uuid: 328a0ad2-af3a-4be7-bf9f-79eebb65cc53
+    creation_time: '2026-11-23T16:51:35+00:00'
+    producer:
+      name: me
+      version: '1.0'
+    task:
+      input_files:
+      - test/70_call_error_in_callee.c
+      input_file_hashes:
+        test/70_call_error_in_callee.c: 0250732466540dbe1cbaddb83a2d56b92bdfb466fc111072a67aff6cba12a26e
+      specification: CHECK( init(main()), LTL(G ! call(reach_error())) )
+      data_model: ILP32
+      language: C
+  content:
+  - segment:
+    - waypoint:
+        type: branching
+        location:
+          file_name: test/70_call_error_in_callee.c
+          line: 11
+          column: 5
+        action: follow
+        constraint:
+          value: 'true'
+          format: c_expression
+  - segment:
+    - waypoint:
+        type: target
+        location:
+          file_name: test/70_call_error_in_callee.c
+          line: 12
+          column: 9
+        action: follow

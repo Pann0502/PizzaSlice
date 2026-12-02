@@ -10,7 +10,7 @@ from fm_weck import Config
 from fm_weck.serve import run_guided
 
 # --- Beállítások -------------------------------------------------------------
-C_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("src/test/60_one_error_two_gated_paths.c")
+C_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("src/test/80_loop_then_gated_error.c")
 WITNESS_DIR = Path("src/output")
 WITNESS_GLOB = "witness_*.yml"
 PROP = Path("unreach-call.prp")

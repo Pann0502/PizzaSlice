@@ -19,11 +19,11 @@ int main(void) {
     int c = __VERIFIER_nondet_int();
     if (a) {                 // B1
         if (b) {             // B2
-            reach_error();           // C1
+            err();           // C1
         }
     } else {
         if (c) {             // B3
-          reach_error();           // C2
+            err();           // C2
         }
     }
     return 0;

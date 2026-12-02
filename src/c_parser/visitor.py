@@ -1,4 +1,4 @@
-from pycparser.c_ast import NodeVisitor, UnaryOp, BinaryOp, Constant, ID, FuncCall, Decl, DeclList
+from pycparser.c_ast import NodeVisitor, UnaryOp, BinaryOp, Constant, ID, FuncCall, Decl, DeclList, FuncDef
 
 from witness_generator.waypoint import Waypoint, type, action
 from witness_generator.location import Location
@@ -56,6 +56,9 @@ class NodeVisitor(NodeVisitor):
         self.assignments = []
         self.segmentlists = segmentlists   # finished lists: only paths that reach the target
         self.active = [SegmentList()]      # active paths, one per control-flow branch
+        self.functions = {}               # name -> FuncDef node, for inlining
+        self.recursive_funcs = set()      # names of functions that call themselves
+        self.called_funcs = set()         # names of functions called from other functions
 
     def has_target(self):
         return len(self.segmentlists) > 0
@@ -72,15 +75,66 @@ class NodeVisitor(NodeVisitor):
                 for waypoint in segment.waypoints:
                     print(f"Waypoint: {waypoint.getWaypoint()}")
 
+    def _collect_functions(self, node):
+        """First pass: collect all function definitions for inlining."""
+        if isinstance(node, FuncDef):
+            func_name = node.decl.name
+            self.functions[func_name] = node
+        for _, child in node.children():
+            self._collect_functions(child)
+
+    def _find_func_calls(self, node):
+        """Recursively find all function calls in a node tree."""
+        calls = set()
+        if isinstance(node, FuncCall):
+            name = getattr(node.name, "name", None)
+            if name:
+                calls.add(name)
+        for _, child in node.children():
+            calls |= self._find_func_calls(child)
+        return calls
+
+    def _detect_recursion(self):
+        """Detect functions that call themselves (directly or indirectly)."""
+        # Build a call graph: func_name -> set of called func names
+        call_graph = {}
+        for func_name, func_node in self.functions.items():
+            called_names = self._find_func_calls(func_node)
+            called = {name for name in called_names if name in self.functions}
+            self.called_funcs.update(called)  # Track which functions are called
+            call_graph[func_name] = called
+        
+        # Detect recursion using DFS
+        for start_func in call_graph:
+            visited = set()
+            stack = [start_func]
+            while stack:
+                func = stack.pop()
+                if func in visited:
+                    if func == start_func and len(visited) > 0:
+                        self.recursive_funcs.add(start_func)
+                    continue
+                visited.add(func)
+                if func in call_graph:
+                    for called in call_graph[func]:
+                        stack.append(called)
+
     def visit_FuncDef(self, node):
         func_name = node.decl.name
         print(f"Function: {func_name} at line {node.decl.coord.line}")
+
+        # Skip functions that are called from other functions (they are inlined)
+        if func_name in self.called_funcs:
+            print(f"  Skipping {func_name} (called from another function, will be inlined)")
+            return
 
         block_items = getattr(node.body, 'block_items', None)
         if block_items is None or len(block_items) == 0:
             print("  Skipping empty function body")
             return
 
+        # Reset active paths for each function
+        self.active = [SegmentList()]
         self.generic_visit(node)
 
     def visit_Assignment(self, node):
@@ -114,6 +168,37 @@ class NodeVisitor(NodeVisitor):
                 self.segmentlists.append(finished)
 
             self.active = []
+            return
+
+        # Inline the function body if it's a known non-recursive function
+        if name in self.functions and name not in self.recursive_funcs:
+            func_node = self.functions[name]
+            block_items = getattr(func_node.body, 'block_items', None)
+            if block_items:
+                print(f"  Inlining function {name}")
+                # Add the function call as a segment
+                loc = Location(node.coord.file, node.coord.line, node.coord.column)
+                call_wp = Waypoint(type.function_enter, loc, action.follow, constraint=name)
+                self.add(call_wp)
+                
+                # Save current state before inlining
+                saved_active = self.active
+                
+                # Visit the inlined function body
+                for item in block_items:
+                    self.visit(item)
+                
+                # After inlining, any new segmentlists were added by reach_error calls
+                # Only restore active paths if the inlined function didn't clear them
+                # (i.e., if reach_error was NOT reached, self.active is still saved_active)
+                # If reach_error WAS reached, self.active is [] and we should keep it that way
+                if not self.active:
+                    # reach_error was reached - do NOT restore, paths are finished
+                    pass
+                else:
+                    # reach_error was NOT reached - restore the saved paths
+                    self.active = saved_active
+            return
 
         self.generic_visit(node)
 

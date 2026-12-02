@@ -73,6 +73,12 @@ if __name__ == "__main__":
 
     segmentlists = []
     visitor = NodeVisitor(segmentlists)
+    
+    # First pass: collect all function definitions and detect recursion
+    visitor._collect_functions(ast)
+    visitor._detect_recursion()
+    
+    # Second pass: process the AST with inlining
     visitor.visit(ast)
 
     print(".....................................................")
