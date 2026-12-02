@@ -3,6 +3,7 @@ from c_parser.visitor import *
 class SegmentList:
     def __init__(self):
         self.segments = []
+        self.variables = {}
 
     def add_segment(self, segment):
         self.segments.append(segment)
@@ -13,6 +14,7 @@ class SegmentList:
     def copy(self):
         other = SegmentList()
         other.segments = list(self.segments)
+        other.variables = dict(self.variables)
         return other
 
     @staticmethod

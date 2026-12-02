@@ -43,6 +43,18 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn("Overall verdict: UNKNOWN", output.getvalue())
         self.assertIn("does not prove the program safe", output.getvalue())
 
+    @patch("test.Path.glob", return_value=[validator.Path("witness_0.yml"), validator.Path("witness_1.yml")])
+    @patch("test.validate", side_effect=["SAFE  (Verification result: TRUE)", "SAFE  (Verification result: TRUE)"])
+    def test_only_safe_candidate_witnesses_still_mean_overall_unknown(self, validate, glob):
+        output = StringIO()
+
+        with redirect_stdout(output):
+            result = validator.main(["--witness-dir", "unused"])
+
+        self.assertEqual(result, 0)
+        self.assertIn("Overall verdict: UNKNOWN", output.getvalue())
+        self.assertIn("does not prove the program safe", output.getvalue())
+
     @patch("subprocess.run")
     @patch("test.run_guided")
     def test_runs_assembled_command_once_and_captures_its_output(self, run_guided, run):

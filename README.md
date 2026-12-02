@@ -86,8 +86,8 @@ directory; unrelated files in that directory are left alone.
 | `src/witness_generator/` | Models locations, waypoints, segments, and serializes violation-witness YAML. |
 | `test.py` | Validates each `witness_*.yml` with `fm-weck` and summarizes results. |
 | `unreach-call.prp` | Default reachability property used by the pipeline and validator. |
-| `tests/` | Python unit tests for the pipeline, validator, and loop abstraction behavior. |
-| `src/test/` | Numbered C examples and accompanying expected-witness listings used as analysis fixtures. |
+| `tests/` | Python tests for the pipeline, validator, control-flow summaries, and corpus generation/verdicts. |
+| `src/test/` | Numbered C examples, expected-witness listings, and whole-program verdict expectations used as fixtures. |
 | `notes/results/` | Saved experiment outputs, reports, and example witnesses. |
 | `lint/` | Bundled WitnessLint project, schemas, and examples; it is separate from the YAML generation/`fm-weck` pipeline. See `lint/README.md`. |
 | `completeness_star.c`, `test_locks_14-2.c`, `src/easycode.c`, `src/file.c` | Additional standalone C examples and experiments. |
@@ -111,17 +111,22 @@ implemented by `Waypoint`, `Segment`, `SegmentList`, and `Location` in
   repeated iterations are not modeled. Analysis after the loop continues on the
   original path. This can produce infeasible candidates or miss errors that
   require a specific number of iterations, so rely on `fm-weck` validation.
-- `if` statements split the current paths into generic `true` and `false`
-  branch waypoints. The source condition itself is not encoded as a constraint.
-- Simple assignment right-hand sides and declaration initializers are
-  recognized for logging, but the current visitor does not emit them as
-  assumption waypoints. Data-dependent paths therefore are not fully modeled.
+- `if` statements with unknown conditions split into generic `true` and `false`
+  branch waypoints; the source condition itself is not encoded as a constraint.
+  Known integer conditions and simple path-local assignments can prune
+  impossible branches. When both outcomes of an `if` reach the same target,
+  their redundant branch waypoint is removed to avoid duplicate witnesses.
+- Simple assignments and declaration initializers are not emitted as
+  assumption waypoints. Constant propagation is limited to expressions the
+  visitor can evaluate from known integer values; general symbolic data flow is
+  not modeled.
 - Known, non-recursive functions can be inlined at call sites. Recursive
-  functions are detected and not inlined; calls to them are not explored as
-  function bodies.
-- There is no dedicated `switch`-statement model. Constructs without a visitor
-  implementation fall back to generic AST traversal, which does not guarantee
-  faithful control-flow semantics.
+  functions are summarized by inspecting one call-graph cycle, not unrolled to
+  a specific depth; this can miss behavior that depends on deeper recursion or
+  exact return/termination properties.
+- `switch` statements support direct `case`/`default` labels, including
+  fallthrough between cases. More complex or nested switch control flow may not
+  be represented faithfully.
 - `pycparser` must be able to parse the input text. The parser strips comments
   and GCC-style `__attribute__` annotations, but does not run a C preprocessor.
 
@@ -131,15 +136,42 @@ control flow.
 
 ## Tests
 
-Run the Python unit tests from the repository root:
+Run the complete Python unit-test suite from the repository root:
 
 ```powershell
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
 
-The unit tests use mocks for external process execution, so they do not require
-the verification backend to run. The numbered programs in `src/test/` provide
-additional small C scenarios for manual pipeline experiments.
+Run focused verdict, control-flow summary, or loop-analysis tests:
+
+```powershell
+python -m unittest discover -s tests -p test_validator.py -v
+python -m unittest discover -s tests -p test_control_flow_summaries.py -v
+python -m unittest discover -s tests -p test_loop_abstraction.py -v
+```
+
+Run the corpus test by itself to analyze every `src\test\*.c` file:
+
+```powershell
+python -m unittest discover -s tests -p test_corpus.py -v
+```
+
+The corpus test checks that every C fixture has a same-stem `.witnesses.txt`
+file, then runs `src\Start.py` in an isolated temporary output directory and
+compares generated witness counts to each file's `count:` entry. It also checks
+the whole-program `unreach-call` verdict for every fixture against
+`src\test\verdicts.json`, using CPAchecker 4.0 through `fm-weck`; the corpus
+verdict check therefore requires the configured `fm-weck` runtime and Docker.
+The test prints flushed progress to stderr as it starts and finishes witness
+generation and full-program verification for each fixture, so the current case
+and result remain visible during this long run.
+The symbolic `W1`, `W2`, etc. path descriptions are not compared
+waypoint-by-waypoint. This whole-program oracle is distinct from the pipeline's
+candidate-witness summary: a `SAFE` candidate does not prove program safety, so
+the pipeline still reports `UNKNOWN` unless a witness confirms `UNSAFE`. The
+other unit tests cover pipeline stage ordering and failure handling, verdict
+aggregation, control-flow summaries, and loop behavior; external process
+execution in those tests is mocked.
 
 ## Running components directly
 
